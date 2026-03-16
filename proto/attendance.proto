@@ -1,0 +1,80 @@
+syntax = "proto3";
+
+package attendance;
+
+// Attendance Service - Track employee attendance
+service AttendanceService {
+    // Clock in
+    rpc ClockIn(ClockInRequest) returns (ClockInResponse);
+    // Clock out
+    rpc ClockOut(ClockOutRequest) returns (ClockOutResponse);
+    // Get attendance record
+    rpc GetAttendance(GetAttendanceRequest) returns (GetAttendanceResponse);
+    // Get all attendance records for a user
+    rpc GetUserAttendance(GetUserAttendanceRequest) returns (GetUserAttendanceResponse);
+    // Stream real-time attendance updates (server streaming)
+    rpc StreamAttendance(StreamAttendanceRequest) returns (stream AttendanceEvent);
+}
+
+message AttendanceRecord {
+    string id = 1;
+    string user_id = 2;
+    string username = 3;
+    int64 clock_in = 4;
+    int64 clock_out = 5;  // 0 if not clocked out yet
+    string status = 6;    // present, late, absent
+    int64 date = 7;       // Date as YYYYMMDD
+}
+
+message ClockInRequest {
+    string token = 1;  // Auth token
+}
+
+message ClockInResponse {
+    bool success = 1;
+    string message = 2;
+    AttendanceRecord record = 3;
+}
+
+message ClockOutRequest {
+    string token = 1;
+}
+
+message ClockOutResponse {
+    bool success = 1;
+    string message = 2;
+    AttendanceRecord record = 3;
+}
+
+message GetAttendanceRequest {
+    string token = 1;
+    string record_id = 2;
+}
+
+message GetAttendanceResponse {
+    bool success = 1;
+    string message = 2;
+    AttendanceRecord record = 3;
+}
+
+message GetUserAttendanceRequest {
+    string token = 1;
+    int64 start_date = 2;  // Optional filter
+    int64 end_date = 3;
+}
+
+message GetUserAttendanceResponse {
+    bool success = 1;
+    string message = 2;
+    repeated AttendanceRecord records = 3;
+}
+
+message StreamAttendanceRequest {
+    string token = 1;
+}
+
+message AttendanceEvent {
+    string event_type = 1;  // clock_in, clock_out
+    AttendanceRecord record = 2;
+    int64 timestamp = 3;
+}

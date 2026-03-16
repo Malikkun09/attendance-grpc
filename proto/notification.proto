@@ -1,0 +1,36 @@
+syntax = "proto3";
+
+package notification;
+
+// Notification Service - Send notifications (mock)
+service NotificationService {
+    // Send single notification
+    rpc SendNotification(NotificationRequest) returns (NotificationResponse);
+    // Stream notifications to user
+    rpc StreamNotifications(StreamNotificationsRequest) returns (stream NotificationEvent);
+}
+
+message NotificationRequest {
+    string user_id = 1;
+    string title = 2;
+    string message = 3;
+    string notification_type = 4;  // email, sms, push
+}
+
+message NotificationResponse {
+    bool success = 1;
+    string notification_id = 2;
+    string message = 3;
+}
+
+message StreamNotificationsRequest {
+    string user_id = 1;
+}
+
+message NotificationEvent {
+    string notification_id = 1;
+    string title = 2;
+    string message = 3;
+    string notification_type = 4;
+    int64 timestamp = 5;
+}
